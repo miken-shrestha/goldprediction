@@ -1,0 +1,101 @@
+{% extends 'gold_app/base.html' %}
+
+{% block title %}My Predictions - Gold Price Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2 class="fw-bold text-secondary">
+            <i class="bi bi-list-ul"></i> My Predictions
+        </h2>
+        <p class="text-muted">View all your gold price predictions and their accuracy.</p>
+    </div>
+</div>
+
+<!-- Predictions Summary -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Total Predictions</div>
+            <div class="stat-value text-primary">{{ total_predictions }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value text-success">{{ completed_predictions }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value text-warning">{{ total_predictions|add:"-completed_predictions" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Predictions List -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history"></i> All Predictions
+    </div>
+    <div class="card-body">
+        {% if predictions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Prediction Date</th>
+                            <th>Target Date</th>
+                            <th>Predicted Price</th>
+                            <th>Actual Price</th>
+                            <th>Accuracy</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prediction in predictions %}
+                            <tr>
+                                <td>{{ prediction.prediction_date|date:"M d, Y" }}</td>
+                                <td>{{ prediction.target_date|date:"M d, Y" }}</td>
+                                <td><strong>${{ prediction.predicted_price }}</strong></td>
+                                <td>
+                                    {% if prediction.actual_price %}
+                                        ${{ prediction.actual_price }}
+                                    {% else %}
+                                        <span class="text-muted">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if prediction.accuracy_percentage %}
+                                        <span class="badge {% if prediction.accuracy_percentage > 90 %}bg-success{% elif prediction.accuracy_percentage > 80 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ prediction.accuracy_percentage|floatformat:1 }}%
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if prediction.actual_price %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                No predictions yet. 
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm ms-2">
+                    Create Your First Prediction
+                </a>
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
